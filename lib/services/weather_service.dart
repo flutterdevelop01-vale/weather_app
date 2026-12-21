@@ -3,10 +3,14 @@ import '../models/weather.dart';
 
 /// Uses Open-Meteo (no API key needed). Swap this class to use another provider.
 class WeatherService {
-  final Dio _dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 10),
-  ));
+  WeatherService({Dio? dio})
+      : _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10),
+            ));
+
+  final Dio _dio;
 
   Future<Weather> fetch(Place p) async {
     final r = await _dio.get<Map<String, dynamic>>(

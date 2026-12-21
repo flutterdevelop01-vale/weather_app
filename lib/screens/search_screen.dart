@@ -19,6 +19,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Timer? _debounce;
   List<Place> _results = [];
   bool _loading = false;
+  int _searchGeneration = 0;
 
   @override
   void dispose() {
@@ -28,19 +29,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _onChanged(String q) {
     _debounce?.cancel();
+    final generation = ++_searchGeneration;
     if (q.trim().length < 2) {
-      setState(() => _results = []);
+      setState(() {
+        _results = [];
+        _loading = false;
+      });
       return;
     }
     _debounce = Timer(400.ms, () async {
       setState(() => _loading = true);
       try {
         final r = await ref.read(serviceProvider).search(q.trim());
-        if (mounted) setState(() => _results = r);
+        if (mounted && generation == _searchGeneration) {
+          setState(() => _results = r);
+        }
       } catch (_) {
-        if (mounted) _snack('Search failed. Check your connection.');
+        if (mounted && generation == _searchGeneration) {
+          _snack('Search failed. Check your connection.');
+        }
       } finally {
-        if (mounted) setState(() => _loading = false);
+        if (mounted && generation == _searchGeneration) {
+          setState(() => _loading = false);
+        }
       }
     });
   }

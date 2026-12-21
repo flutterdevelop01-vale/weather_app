@@ -36,7 +36,9 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final (label, icon) = describe(d.code, day: d.isDay);
-    final today = d.daily.first;
+    final today = d.daily.isEmpty
+        ? Daily(DateTime.now(), d.temp, d.temp, d.code, d.rain)
+        : d.daily.first;
     final wind = f ? '${(d.wind * 0.621).round()} mph' : '${d.wind.round()} km/h';
 
     return ListView(
@@ -139,6 +141,14 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    if (d.daily.isEmpty) {
+      return Glass(
+        child: Text(
+          'No 7-day forecast available',
+          style: t.bodyMedium?.copyWith(color: Colors.white70),
+        ),
+      );
+    }
     final lo = d.daily.map((e) => e.min).reduce((a, b) => a < b ? a : b);
     final hi = d.daily.map((e) => e.max).reduce((a, b) => a > b ? a : b);
     final span = (hi - lo) == 0 ? 1 : hi - lo;

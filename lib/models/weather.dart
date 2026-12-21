@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
-double _n(dynamic v) => (v as num).toDouble();
-int _i(dynamic v) => (v as num?)?.toInt() ?? 0;
+double _n(dynamic v) => v is num ? v.toDouble() : 0;
+int _i(dynamic v) => v is num ? v.toInt() : 0;
+dynamic _at(dynamic values, int index) =>
+    values is List && index < values.length ? values[index] : null;
+
+T? _requiredMap<T>(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  return value is T ? value : null;
+}
 
 class Place {
   const Place(this.name, this.country, this.lat, this.lon);
@@ -49,36 +56,52 @@ class Weather {
   final List<Daily> daily;
 
   factory Weather.fromJson(Map<String, dynamic> j, String city) {
-    final c = j['current'] as Map<String, dynamic>;
-    final h = j['hourly'] as Map<String, dynamic>;
-    final d = j['daily'] as Map<String, dynamic>;
-    final now = DateTime.parse(c['time'] as String);
+    final c = _requiredMap<Map<String, dynamic>>(j, 'current');
+    final h = _requiredMap<Map<String, dynamic>>(j, 'hourly');
+    final d = _requiredMap<Map<String, dynamic>>(j, 'daily');
+    if (c == null || h == null || d == null) {
+      throw const FormatException('The weather response is incomplete.');
+    }
+    final timeValue = c['time'];
+    final now = timeValue is String
+        ? DateTime.tryParse(timeValue) ?? DateTime.now()
+        : DateTime.now();
     final start = DateTime(now.year, now.month, now.day, now.hour);
 
-    final times = h['time'] as List;
+    final timeData = h['time'];
+    final times = timeData is List ? timeData : const <dynamic>[];
     final hourly = <Hourly>[];
     for (var i = 0; i < times.length && hourly.length < 24; i++) {
-      final t = DateTime.parse(times[i] as String);
+      final time = times[i];
+      if (time is! String) continue;
+      final parsed = DateTime.tryParse(time);
+      if (parsed == null) continue;
+      final t = parsed;
       if (t.isBefore(start)) continue;
       hourly.add(Hourly(
         t,
-        _n(h['temperature_2m'][i]),
-        _i(h['weather_code'][i]),
-        _i(h['precipitation_probability'][i]),
+        _n(_at(h['temperature_2m'], i)),
+        _i(_at(h['weather_code'], i)),
+        _i(_at(h['precipitation_probability'], i)),
       ));
     }
 
-    final dt = d['time'] as List;
-    final daily = [
-      for (var i = 0; i < dt.length; i++)
-        Daily(
-          DateTime.parse(dt[i] as String),
-          _n(d['temperature_2m_max'][i]),
-          _n(d['temperature_2m_min'][i]),
-          _i(d['weather_code'][i]),
-          _i(d['precipitation_probability_max'][i]),
-        ),
-    ];
+    final dateData = d['time'];
+    final dt = dateData is List ? dateData : const <dynamic>[];
+    final daily = <Daily>[];
+    for (var i = 0; i < dt.length; i++) {
+      final date = dt[i];
+      if (date is! String) continue;
+      final parsed = DateTime.tryParse(date);
+      if (parsed == null) continue;
+      daily.add(Daily(
+        parsed,
+        _n(_at(d['temperature_2m_max'], i)),
+        _n(_at(d['temperature_2m_min'], i)),
+        _i(_at(d['weather_code'], i)),
+        _i(_at(d['precipitation_probability_max'], i)),
+      ));
+    }
 
     return Weather(
       city: city,
