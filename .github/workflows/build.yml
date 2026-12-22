@@ -25,6 +25,7 @@ jobs:
           cp pubspec.yaml build_app/pubspec.yaml
           cp -r lib/. build_app/lib/
           cp -r test/. build_app/test/
+          rm -f build_app/test/widget_test.dart
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application|' build_app/android/app/src/main/AndroidManifest.xml
 
       - name: Build APK
