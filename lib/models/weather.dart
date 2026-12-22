@@ -5,9 +5,12 @@ int _i(dynamic v) => v is num ? v.toInt() : 0;
 dynamic _at(dynamic values, int index) =>
     values is List && index < values.length ? values[index] : null;
 
-T? _requiredMap<T>(Map<String, dynamic> json, String key) {
+Map<String, dynamic>? _requiredMap(
+  Map<String, dynamic> json,
+  String key,
+) {
   final value = json[key];
-  return value is T ? value : null;
+  return value is Map ? value.cast<String, dynamic>() : null;
 }
 
 class Place {
@@ -56,9 +59,9 @@ class Weather {
   final List<Daily> daily;
 
   factory Weather.fromJson(Map<String, dynamic> j, String city) {
-    final c = _requiredMap<Map<String, dynamic>>(j, 'current');
-    final h = _requiredMap<Map<String, dynamic>>(j, 'hourly');
-    final d = _requiredMap<Map<String, dynamic>>(j, 'daily');
+    final c = _requiredMap(j, 'current');
+    final h = _requiredMap(j, 'hourly');
+    final d = _requiredMap(j, 'daily');
     if (c == null || h == null || d == null) {
       throw const FormatException('The weather response is incomplete.');
     }
