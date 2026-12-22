@@ -1,5 +1,4 @@
 name: Build APK
-
 on:
   push:
   workflow_dispatch:
@@ -19,23 +18,24 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android project and copy our code
+      - name: Create Android project and copy app sources
         run: |
           flutter create --project-name weather_app --platforms=android build_app
           cp pubspec.yaml build_app/pubspec.yaml
-          cp -r lib/* build_app/lib/
-
-      - name: Add permissions
-        run: |
-          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n</manifest>|' build_app/android/app/src/main/AndroidManifest.xml
+          cp -r lib/. build_app/lib/
+          cp -r test/. build_app/test/
+          rm -f build_app/test/widget_test.dart
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application|' build_app/android/app/src/main/AndroidManifest.xml
 
       - name: Build APK
+        working-directory: build_app
         run: |
-          cd build_app
           flutter pub get
-          flutter build apk --release
+          flutter analyze
+          flutter test
+          flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64
 
       - uses: actions/upload-artifact@v4
         with:
           name: weather-app-apk
-          path: build_app/build/app/outputs/flutter-apk/app-release.apk
+          path: build_app/build/app/outputs/flutter-apk/*.apk
