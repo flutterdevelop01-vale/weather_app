@@ -48,7 +48,14 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const Divider(height: 1, color: Colors.white12),
             const ListTile(
-              leading: Icon(Icons.code_rounded),
+              leading: ClipOval(
+                child: Image(
+                  image: AssetImage('assets/app_icon.png'),
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                ),
+              ),
               title: Text('Built by Valentine'),
             ),
             const Divider(height: 1, color: Colors.white12),

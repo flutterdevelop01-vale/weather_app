@@ -34,11 +34,13 @@ jobs:
           flutter create --platforms=web --project-name weather_app web_build
           cp pubspec.yaml web_build/pubspec.yaml
           cp -r lib/. web_build/lib/
+          cp -r assets/. web_build/assets/
 
       - name: Build web app
         working-directory: web_build
         run: |
           flutter pub get
+          dart run flutter_launcher_icons
           flutter build web --release --base-href "/weather_app.github.io/"
 
       - uses: actions/upload-pages-artifact@v3
