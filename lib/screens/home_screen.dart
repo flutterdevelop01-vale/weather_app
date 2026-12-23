@@ -74,7 +74,7 @@ class _Content extends StatelessWidget {
         _HourlyCard(d, f),
         const SizedBox(height: 16),
         _DailyCard(d, f),
-      ].animate(interval: 90.ms).fadeIn(duration: 450.ms).slideY(begin: 0.08, curve: Curves.easeOut),
+      ],
     );
   }
 }
