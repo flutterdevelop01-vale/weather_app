@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -21,7 +20,6 @@ ThemeData buildTheme() {
   );
 }
 
-/// Background gradient for the current conditions.
 List<Color> gradientFor(int code, bool isDay) {
   if (!isDay) return const [Color(0xFF0B1026), Color(0xFF1B2447)];
   if (code >= 95) return const [Color(0xFF1A1A2E), Color(0xFF3B2F5C)];
@@ -37,7 +35,7 @@ List<Color> gradientFor(int code, bool isDay) {
   return const [Color(0xFF123C85), Color(0xFF2E7BD6)];
 }
 
-/// Frosted-glass card.
+/// Frosted-glass look without BackdropFilter, so scrolling stays smooth.
 class Glass extends StatelessWidget {
   const Glass({
     super.key,
@@ -51,27 +49,21 @@ class Glass extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.14),
-                  Colors.white.withValues(alpha: 0.05),
-                ],
-              ),
-            ),
-            child: child,
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: 0.18),
+              Colors.white.withValues(alpha: 0.08),
+            ],
           ),
         ),
+        child: child,
       );
 }
 
